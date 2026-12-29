@@ -10,7 +10,7 @@ from pwdlib import PasswordHash
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, select, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker, object_session
 
-APP_ENV = os.getenv("APP_ENV", "development").lower()
+APP_ENV = os.getenv("APP_ENV", "production" if os.getenv("VERCEL") else "development").lower()
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./statetender.db")
 JWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
 if APP_ENV == "production" and (len(JWT_SECRET) < 32 or not os.getenv("DATABASE_URL")):
