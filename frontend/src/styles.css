@@ -123,3 +123,27 @@ td{padding:16px 13px}
 @media(prefers-reduced-motion:no-preference){
   .nav-item,.primary-button,.save-button{transition:all .16s ease}
 }
+
+
+/* High-contrast typography: use black for all secondary text, never grey */
+:root{color:#000;--ink:#000;--muted:#000}
+body,.main-area{color:#000}
+.topbar-left,.topbar-right,.system-status,.page-heading p,.section-heading p,
+.stat-top,.stat-bottom,.chart-y,.chart-x,.chart-legend,.deadline-number span,
+.deadline-meta,.deadline-footer>span,.search-box,.search-box input,
+.select-wrap,.select-wrap select,.filter-button,.location,.date-value,.value,
+.tender-meta,.table-footer,.footer,.period-select,.muted-icon,
+.detail-modal>p,.detail-grid small,.empty-state,.empty-state span,
+.search-box input::placeholder{color:#000!important}
+.eyebrow,.card-kicker,.nav-heading{color:#000}
+th{color:#000}
+.tender-title{color:#000}
+.text-button{color:#000}
+.icon-button,.save-button{color:#000}
+.sample-tag{color:#000;background:#f1f4f8}
+.pagination button{color:#000}
+.profile span{color:#fff}
+.help-card p{color:#fff}
+.sidebar .workspace-label,.sidebar .nav-item,.sidebar .nav-heading,
+.sidebar .brand span{color:#fff}
+.sidebar .nav-item.active{color:#fff}
