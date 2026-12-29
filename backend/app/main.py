@@ -19,7 +19,7 @@ app=FastAPI(title="StateTender API",version="0.2.0",description="Secure tender w
 app.state.limiter=limiter
 app.add_exception_handler(RateLimitExceeded,_rate_limit_exceeded_handler)
 origins=[x.strip() for x in os.getenv("CORS_ORIGINS","http://localhost:5173").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=True,allow_methods=["GET","POST","PUT","PATCH","DELETE"],allow_headers=["Content-Type","Authorization"])
+app.add_middleware(CORSMiddleware,allow_origins=origins,allow_origin_regex=r"^https://tender-management-system(?:-[a-z0-9-]+)?-jitendrabodana87-5916\\.vercel\\.app$",allow_credentials=True,allow_methods=["GET","POST","PUT","PATCH","DELETE","OPTIONS"],allow_headers=["Content-Type","Authorization"])
 @app.exception_handler(Exception)
 async def json_exception_handler(request:Request,exc:Exception):
     return JSONResponse(status_code=500,content={"error":{"code":"INTERNAL_SERVER_ERROR","message":"A server error occurred. Please try again."}})
