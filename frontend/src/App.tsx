@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import AuthGate from "./AuthGate";
 import {
   Activity, ArrowDownUp, Bell, Bookmark, BriefcaseBusiness, CalendarDays,
   CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp,
@@ -26,7 +27,7 @@ const navGroups = [
   { label:"MANAGE", items:[["Documents",FileText],["Deadline Calendar",CalendarDays],["Team Members",Users]] },
 ] as const;
 
-export default function App() {
+function Dashboard() {
   const [active, setActive] = useState("Overview");
   const [query, setQuery] = useState("");
   const [stateFilter, setStateFilter] = useState("All States");
@@ -80,3 +81,5 @@ export default function App() {
 function Stat({icon:Icon,label,value,change,tone,note}: {icon:typeof ClipboardList;label:string;value:string;change:string;tone:string;note:string}) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}><Icon size={18}/></div></div><div className="stat-value">{value}</div><div className="stat-bottom"><b className={tone}>{change}</b><span>{note}</span></div></div>;
 }
+
+export default function App() { return <AuthGate><Dashboard /></AuthGate>; }
