@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { ShieldCheck, Eye, EyeOff, LoaderCircle } from "lucide-react";
 type User = { id:number; name:string; email:string; role:string; is_active:boolean };
 const API = (import.meta as any).env.VITE_API_BASE_URL?.replace(/\/$/,"") ?? "";
@@ -13,7 +14,7 @@ async function request(path:string, init:RequestInit = {}) {
   }
   return data;
 }
-export default function AuthGate({ children }:{children:React.ReactNode}) {
+export default function AuthGate({ children }:{children:ReactNode}) {
   const [user,setUser]=useState<User|null>(null);
   const [mode,setMode]=useState<"login"|"register">("login");
   const [loading,setLoading]=useState(true);
