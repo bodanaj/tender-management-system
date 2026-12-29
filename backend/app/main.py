@@ -12,7 +12,11 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 
 APP_ENV = os.getenv("APP_ENV", "production" if os.getenv("VERCEL") else "development").lower()
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./statetender.db")
-if DATABASE_URL.startswith("postgres://"):\n    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)\nelif DATABASE_URL.startswith("postgresql://"):\n    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)\nJWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+JWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
 if APP_ENV == "production" and (len(JWT_SECRET) < 32 or not os.getenv("DATABASE_URL")):
     raise RuntimeError("Production requires DATABASE_URL and JWT_SECRET_KEY (32+ characters).")
 JWT_SECRET = JWT_SECRET or "local-development-only-change-this-secret-32-chars"
