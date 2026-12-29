@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowDownUp, Bell, Bookmark, BriefcaseBusiness, CalendarDays,
   CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp,
   ClipboardList, Clock3, Download, ExternalLink, FileText, Filter, LayoutDashboard,
   Menu, MoreHorizontal, Plus, Search, Settings, ShieldCheck, SlidersHorizontal,
-  Sparkles, Users, X
+  Sparkles, Users, X, LogOut, LockKeyhole, UserRound
 } from "lucide-react";
 
 type Tender = {
@@ -26,7 +26,7 @@ const navGroups = [
   { label:"MANAGE", items:[["Documents",FileText],["Deadline Calendar",CalendarDays],["Team Members",Users]] },
 ] as const;
 
-export default function App() {
+type AuthUser = { id:string; name:string; email:string; role:string; permissions:string[]; is_active:boolean };\n\nfunction Dashboard({user,csrf,onLogout}:{user:AuthUser;csrf:string;onLogout:()=>void}) {
   const [active, setActive] = useState("Overview");
   const [query, setQuery] = useState("");
   const [stateFilter, setStateFilter] = useState("All States");
@@ -47,15 +47,15 @@ export default function App() {
     <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
       <div className="brand"><div className="brand-mark"><ShieldCheck size={22}/></div><div><b>StateTender</b><span>PROCUREMENT INTELLIGENCE</span></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X/></button></div>
       <div className="workspace-label">WORKSPACE <ChevronDown size={14}/></div>
-      {navGroups.map(group => <div className="nav-group" key={group.label}><div className="nav-heading">{group.label}</div>{group.items.map(([label, Icon]) => <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => {setActive(label);setMobileNav(false);}}><Icon size={18}/><span>{label}</span>{label === "My Tenders" && saved.length > 0 && <small>{saved.length}</small>}</button>)}</div>)}
-      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Explore the help centre for guidance on managing tenders.</p><button onClick={() => alert("Help centre will be connected in a later release.")}>Visit Help Centre <ExternalLink size={13}/></button></div><button className="nav-item"><Settings size={18}/> Settings</button><div className="profile"><div className="avatar">JD</div><div><b>Workspace Admin</b><span>Administrator</span></div><MoreHorizontal size={19}/></div></div>
+      {navGroups.map(group => <div className="nav-group" key={group.label}><div className="nav-heading">{group.label}</div>{group.items.filter(([label]) => label !== "Team Members" || user.permissions.includes("users:manage")).map(([label, Icon]) => <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => {setActive(label);setMobileNav(false);}}><Icon size={18}/><span>{label}</span>{label === "My Tenders" && saved.length > 0 && <small>{saved.length}</small>}</button>)}</div>)}
+      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Explore the help centre for guidance on managing tenders.</p><button onClick={() => alert("Help centre will be connected in a later release.")}>Visit Help Centre <ExternalLink size={13}/></button></div><button className="nav-item"><Settings size={18}/> Settings</button><div className="profile"><div className="avatar">{user.name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><div><b>{user.name}</b><span>{roleLabel(user.role)}</span></div><MoreHorizontal size={19}/></div></div>
     </aside>
     {mobileNav && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
     <main className="main-area">
-      <header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu/></button><span>Workspace</span><ChevronRight size={15}/><b>{active}</b></div><div className="topbar-right"><div className="system-status"><span/> Systems operational</div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="avatar top-avatar">JD</div></div></header>
+      <header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu/></button><span>Workspace</span><ChevronRight size={15}/><b>{active}</b></div><div className="topbar-right"><div className="system-status"><span/> Systems operational</div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="avatar top-avatar">{user.name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><button className="icon-button logout-button" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={18}/></button></div></header>
       <div className="content">
-        <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> PROCUREMENT OVERVIEW</div><h1>{active === "Overview" ? "Good morning, Admin" : active}</h1><p>Discover opportunities and stay ahead of every deadline.</p></div><button className="primary-button" onClick={() => setActive("All Tenders")}><Plus size={17}/> Explore tenders</button></div>
-        <div className="notice"><div className="notice-icon"><Activity size={18}/></div><div><b>Welcome to your tender workspace</b><span>This preview contains illustrative sample records. Live government portal data and account services are not connected yet.</span></div><button onClick={e => (e.currentTarget.parentElement as HTMLElement).remove()} aria-label="Dismiss"><X size={17}/></button></div>
+        <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> PROCUREMENT OVERVIEW</div><h1>{active === "Overview" ? {"Good morning, " + user.name.split(" ")[0]} : active}</h1><p>Discover opportunities and stay ahead of every deadline.</p></div><button className="primary-button" onClick={() => setActive("All Tenders")}><Plus size={17}/> Explore tenders</button></div>
+        {active === "Team Members" ? <TeamMembersPanel csrf={csrf}/> : <><div className="notice"><div className="notice-icon"><Activity size={18}/></div><div><b>Welcome to your tender workspace</b><span>Account security is enabled. Tender records shown here are illustrative sample data.</span></div><button onClick={e => (e.currentTarget.parentElement as HTMLElement).remove()} aria-label="Dismiss"><X size={17}/></button></div>
         <section className="stats-grid">
           <Stat icon={ClipboardList} label="Total opportunities" value="1,284" change="+12.8%" tone="blue" note="vs. previous month"/>
           <Stat icon={Bookmark} label="Saved tenders" value={String(saved.length + 24)} change="+4 this week" tone="violet" note="Across your workspace"/>
@@ -79,4 +79,61 @@ export default function App() {
 
 function Stat({icon:Icon,label,value,change,tone,note}: {icon:typeof ClipboardList;label:string;value:string;change:string;tone:string;note:string}) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}><Icon size={18}/></div></div><div className="stat-value">{value}</div><div className="stat-bottom"><b className={tone}>{change}</b><span>{note}</span></div></div>;
+}
+
+function roleLabel(role:string) {
+  return ({admin:"Administrator",tender_manager:"Tender Manager",bid_officer:"Bid Officer",viewer:"Viewer"} as Record<string,string>)[role] || role;
+}
+
+function TeamMembersPanel({csrf}:{csrf:string}) {
+  const [users,setUsers]=useState<AuthUser[]>([]);
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState("");
+  const load=()=>fetch("/api/auth/users",{credentials:"include"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.detail||"Unable to load users");setUsers(d.users)}).catch(e=>setError(e.message));
+  useEffect(()=>{load()},[]);
+  const update=async(id:string,kind:"role"|"active",value:string|boolean)=>{
+    setBusy(id);setError("");
+    try{
+      const response=await fetch(`/api/auth/users/${id}/${kind}`,{method:"PATCH",credentials:"include",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(kind==="role"?{role:value}:{is_active:value})});
+      const data=await response.json();if(!response.ok)throw new Error(data.detail||"Update failed");
+      setUsers(old=>old.map(u=>u.id===id?data.user:u));
+    }catch(e){setError(e instanceof Error?e.message:"Update failed")}
+    finally{setBusy("")}
+  };
+  return <section className="team-panel"><div className="team-panel-head"><div><span className="card-kicker">ACCESS CONTROL</span><h2>Team members & permissions</h2><p>Manage workspace roles. New registrations always start with Viewer access.</p></div><span className="team-count">{users.length} users</span></div>{error&&<div className="auth-error">{error}</div>}<div className="team-table-wrap"><table className="team-table"><thead><tr><th>USER</th><th>ROLE</th><th>STATUS</th><th>ACCESS</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td><b>{u.name}</b><small>{u.email}</small></td><td><select disabled={busy===u.id} value={u.role} onChange={e=>update(u.id,"role",e.target.value)}><option value="admin">Admin</option><option value="tender_manager">Tender Manager</option><option value="bid_officer">Bid Officer</option><option value="viewer">Viewer</option></select></td><td><span className={u.is_active?"user-active":"user-disabled"}>{u.is_active?"Active":"Disabled"}</span></td><td><button className="secondary-button" disabled={busy===u.id} onClick={()=>update(u.id,"active",!u.is_active)}>{u.is_active?"Disable":"Enable"}</button></td></tr>)}</tbody></table></div></section>;
+}
+
+function AuthScreen({onAuthenticated}:{onAuthenticated:(user:AuthUser,csrf:string)=>void}) {
+  const [mode,setMode]=useState<"login"|"signup">("login");
+  const [name,setName]=useState("");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const submit=async(e:React.FormEvent)=>{
+    e.preventDefault();setError("");setBusy(true);
+    try{
+      const response=await fetch(`/api/auth/${mode}`,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(mode==="signup"?{name,email,password}:{email,password})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.detail||"Authentication failed. Please try again.");
+      onAuthenticated(data.user,data.csrf_token);
+    }catch(err){setError(err instanceof Error?err.message:"Unable to connect to the authentication service.")}
+    finally{setBusy(false)}
+  };
+  return <main className="auth-page"><div className="auth-card"><div className="auth-brand"><div className="brand-mark"><ShieldCheck size={23}/></div><div><b>StateTender</b><span>PROCUREMENT INTELLIGENCE</span></div></div><div className="auth-intro"><span className="auth-kicker"><LockKeyhole size={14}/> SECURE WORKSPACE</span><h1>{mode==="login"?"Welcome back":"Create your account"}</h1><p>{mode==="login"?"Sign in to access your tender workspace.":"Register to start managing procurement opportunities."}</p></div><form onSubmit={submit} className="auth-form">{mode==="signup"&&<label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={100} required placeholder="Your full name"/></label>}<label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="name@company.com"/></label><label>Password<input type="password" autoComplete={mode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} minLength={mode==="signup"?12:1} maxLength={128} required placeholder={mode==="signup"?"At least 12 characters":"Enter your password"}/></label>{mode==="signup"&&<p className="password-hint">Use at least 12 characters. New accounts receive Viewer permissions until an administrator changes their role.</p>}{error&&<div className="auth-error" role="alert">{error}</div>}<button className="primary-button auth-submit" disabled={busy}>{busy?"Please wait…":mode==="login"?"Sign in":"Create account"}</button></form><div className="auth-switch">{mode==="login"?"New to StateTender?":"Already have an account?"} <button onClick={()=>{setMode(mode==="login"?"signup":"login");setError("")}}>{mode==="login"?"Create account":"Sign in"}</button></div><div className="auth-security"><ShieldCheck size={15}/> Protected access · Role-based permissions</div></div><div className="auth-footer">© 2026 StateTender · Secure procurement workspace</div></main>;
+}
+
+export default function App() {
+  const [user,setUser]=useState<AuthUser|null>(null);
+  const [csrf,setCsrf]=useState("");
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    let alive=true;
+    fetch("/api/auth/me",{credentials:"include"}).then(async r=>{if(!r.ok)throw new Error("No session");const d=await r.json();if(!alive)return;setUser(d.user);return fetch("/api/auth/csrf",{credentials:"include"}).then(x=>x.json()).then(v=>{if(alive)setCsrf(v.csrf_token)})}).catch(()=>{if(alive){setUser(null);setCsrf("")}}).finally(()=>{if(alive)setLoading(false)});
+    return()=>{alive=false};
+  },[]);
+  const authenticated=(nextUser:AuthUser,nextCsrf:string)=>{setUser(nextUser);setCsrf(nextCsrf)};
+  const logout=async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}})}finally{setUser(null);setCsrf("")}};
+  if(loading)return <div className="auth-loading"><div className="brand-mark"><ShieldCheck size={22}/></div><span>Securing your workspace…</span></div>;
+  return user?<Dashboard user={user} csrf={csrf} onLogout={logout}/>:<AuthScreen onAuthenticated={authenticated}/>;
 }
