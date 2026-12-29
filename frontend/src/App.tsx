@@ -26,7 +26,9 @@ const navGroups = [
   { label:"MANAGE", items:[["Documents",FileText],["Deadline Calendar",CalendarDays],["Team Members",Users]] },
 ] as const;
 
-type AuthUser = { id:string; name:string; email:string; role:string; permissions:string[]; is_active:boolean };\n\nfunction Dashboard({user,csrf,onLogout}:{user:AuthUser;csrf:string;onLogout:()=>void}) {
+type AuthUser = { id:string; name:string; email:string; role:string; permissions:string[]; is_active:boolean };
+
+function Dashboard({user,csrf,onLogout}:{user:AuthUser;csrf:string;onLogout:()=>void}) {
   const [active, setActive] = useState("Overview");
   const [query, setQuery] = useState("");
   const [stateFilter, setStateFilter] = useState("All States");
@@ -54,7 +56,7 @@ type AuthUser = { id:string; name:string; email:string; role:string; permissions
     <main className="main-area">
       <header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu/></button><span>Workspace</span><ChevronRight size={15}/><b>{active}</b></div><div className="topbar-right"><div className="system-status"><span/> Systems operational</div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="avatar top-avatar">{user.name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><button className="icon-button logout-button" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={18}/></button></div></header>
       <div className="content">
-        <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> PROCUREMENT OVERVIEW</div><h1>{active === "Overview" ? {"Good morning, " + user.name.split(" ")[0]} : active}</h1><p>Discover opportunities and stay ahead of every deadline.</p></div><button className="primary-button" onClick={() => setActive("All Tenders")}><Plus size={17}/> Explore tenders</button></div>
+        <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> PROCUREMENT OVERVIEW</div><h1>{active === "Overview" ? "Good morning, " + user.name.split(" ")[0] : active}</h1><p>Discover opportunities and stay ahead of every deadline.</p></div><button className="primary-button" onClick={() => setActive("All Tenders")}><Plus size={17}/> Explore tenders</button></div>
         {active === "Team Members" ? <TeamMembersPanel csrf={csrf}/> : <><div className="notice"><div className="notice-icon"><Activity size={18}/></div><div><b>Welcome to your tender workspace</b><span>Account security is enabled. Tender records shown here are illustrative sample data.</span></div><button onClick={e => (e.currentTarget.parentElement as HTMLElement).remove()} aria-label="Dismiss"><X size={17}/></button></div>
         <section className="stats-grid">
           <Stat icon={ClipboardList} label="Total opportunities" value="1,284" change="+12.8%" tone="blue" note="vs. previous month"/>
