@@ -185,13 +185,13 @@ def logout(response: Response,context=Depends(require_csrf)):
 def users(db: Db,_admin: User=Depends(require_permission("users:manage"))):
     return {"users":[payload(u) for u in db.scalars(select(User).order_by(User.created_at.desc())).all()]}
 @router.patch("/users/{user_id}/role")
-def change_role(user_id: str,body: RoleBody,db: Db,_admin: User=Depends(require_permission("users:manage"))):
+def change_role(user_id: str,body: RoleBody,db: Db,_csrf=Depends(require_csrf),_admin: User=Depends(require_permission("users:manage"))):
     if body.role not in ROLES: raise HTTPException(422,"Unknown role.")
     user=db.get(User,user_id)
     if not user: raise HTTPException(404,"User not found.")
     user.role=body.role; db.commit(); return {"user":payload(user)}
 @router.patch("/users/{user_id}/active")
-def change_active(user_id: str,body: ActiveBody,db: Db,admin: User=Depends(require_permission("users:manage"))):
+def change_active(user_id: str,body: ActiveBody,db: Db,_csrf=Depends(require_csrf),admin: User=Depends(require_permission("users:manage"))):
     user=db.get(User,user_id)
     if not user: raise HTTPException(404,"User not found.")
     if user.id==admin.id and not body.is_active: raise HTTPException(400,"You cannot disable your own account.")
