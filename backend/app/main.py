@@ -211,13 +211,16 @@ app.include_router(router)
 @app.on_event("startup")
 def initialize_database():
     Base.metadata.create_all(bind=engine)
-    email=os.getenv("BOOTSTRAP_ADMIN_EMAIL","").strip().lower(); password=os.getenv("BOOTSTRAP_ADMIN_PASSWORD","")
+    email=os.getenv("BOOTSTRAP_ADMIN_EMAIL","").strip().lower()
+    password=os.getenv("BOOTSTRAP_ADMIN_PASSWORD","")
     if email and password:
         db=SessionLocal()
         try:
             if not db.scalar(select(User).where(User.email==email)):
-                db.add(User(name="Workspace Administrator",email=email,password_hash=HASHER.hash(password),role="admin")); db.commit()
-        finally: db.close()
+                db.add(User(name="Workspace Administrator",email=email,password_hash=HASHER.hash(password),role="admin"))
+                db.commit()
+        finally:
+            db.close()
 @app.get("/api/health")
 def health(): return {"status":"ok","service":"statetender-api","version":"0.2.0"}
 @app.get("/api/tenders")
