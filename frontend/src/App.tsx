@@ -137,26 +137,6 @@ export default function App() {
   const [loading,setLoading]=useState(true);
   useEffect(()=>{
     let alive=true;
-    fetch("/api/auth/me",{credentials:"include"}).then(async r=>{if(!r.ok)throw new Error("No session");const d=await r.json();if(!alive)return;setUser(d.user);return fetch("/api/auth/csrf",{credentials:"include"}).then(x=>x.json()).then(v=>{if(alive)setCsrf(v.csrf_token)})}).catch(()=>{if(alive){setUser(null);setCsrf("")}}).finally(()=>{if(alive)setLoading(false)});
-    return()=>{alive=false};
-  },[]);
-  useEffect(()=>{
-    if(!user || !csrf)return;
-    const timer=window.setInterval(async()=>{
-      try{
-        const response=await fetch("/api/auth/refresh",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}});
-        if(!response.ok)throw new Error("Session refresh failed");
-        const data=await response.json();setUser(data.user);setCsrf(data.csrf_token);
-      }catch{setUser(null);setCsrf("")}
-    },12*60*1000);
-    return()=>window.clearInterval(timer);
-  },[user?.id,csrf]);
-  const authenticated=(nextUser:AuthUser,nextCsrf:string)=>{setUser(nextUser);setCsrf(nextCsrf)};
-  const logout=async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}})}finally{setUser(null);setCsrf("")}};
-  if(loading)return <div className="auth-loading"><div className="brand-mark"><ShieldCheck size={22}/></div><span>Securing your workspace…</span></div>;
-  return user?<Dashboard user={user} csrf={csrf} onLogout={logout}/>:<AuthScreen onAuthenticated={authenticated}/>;
-}  useEffect(()=>{
-    let alive=true;
     const readCookie=(name:string)=>document.cookie.split("; ").find(v=>v.startsWith(name+"="))?.split("=").slice(1).join("=")||"";
     const restore=async()=>{
       let response=await fetch("/api/auth/me",{credentials:"include"});
@@ -178,6 +158,17 @@ export default function App() {
     restore().catch(()=>{if(alive){setUser(null);setCsrf("")}}).finally(()=>{if(alive)setLoading(false)});
     return()=>{alive=false};
   },[]);
+  useEffect(()=>{
+    if(!user || !csrf)return;
+    const timer=window.setInterval(async()=>{
+      try{
+        const response=await fetch("/api/auth/refresh",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}});
+        if(!response.ok)throw new Error("Session refresh failed");
+        const data=await response.json();setUser(data.user);setCsrf(data.csrf_token);
+      }catch{setUser(null);setCsrf("")}
+    },12*60*1000);
+    return()=>window.clearInterval(timer);
+  },[user?.id,csrf]);
   const authenticated=(nextUser:AuthUser,nextCsrf:string)=>{setUser(nextUser);setCsrf(nextCsrf)};
   const logout=async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}})}finally{setUser(null);setCsrf("")}};
   if(loading)return <div className="auth-loading"><div className="brand-mark"><ShieldCheck size={22}/></div><span>Securing your workspace…</span></div>;
