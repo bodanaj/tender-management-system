@@ -49,7 +49,7 @@ function Dashboard({user,csrf,onLogout}:{user:AuthUser;csrf:string;onLogout:()=>
     <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
       <div className="brand"><div className="brand-mark"><ShieldCheck size={22}/></div><div><b>StateTender</b><span>PROCUREMENT INTELLIGENCE</span></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X/></button></div>
       <div className="workspace-label">WORKSPACE <ChevronDown size={14}/></div>
-      {navGroups.map(group => <div className="nav-group" key={group.label}><div className="nav-heading">{group.label}</div>{group.items.filter(([label]) => label !== "Team Members" || user.permissions.includes("users:manage")).map(([label, Icon]) => <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => {setActive(label);setMobileNav(false);}}><Icon size={18}/><span>{label}</span>{label === "My Tenders" && saved.length > 0 && <small>{saved.length}</small>}</button>)}</div>)}
+      {navGroups.map(group => <div className="nav-group" key={group.label}><div className="nav-heading">{group.label}</div>{group.items.filter(([label]) => canAccessNav(label,user)).map(([label, Icon]) => <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => {setActive(label);setMobileNav(false);}}><Icon size={18}/><span>{label}</span>{label === "My Tenders" && saved.length > 0 && <small>{saved.length}</small>}</button>)}</div>)}
       <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Explore the help centre for guidance on managing tenders.</p><button onClick={() => alert("Help centre will be connected in a later release.")}>Visit Help Centre <ExternalLink size={13}/></button></div><button className="nav-item"><Settings size={18}/> Settings</button><div className="profile"><div className="avatar">{user.name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><div><b>{user.name}</b><span>{roleLabel(user.role)}</span></div><MoreHorizontal size={19}/></div></div>
     </aside>
     {mobileNav && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
@@ -81,6 +81,12 @@ function Dashboard({user,csrf,onLogout}:{user:AuthUser;csrf:string;onLogout:()=>
 
 function Stat({icon:Icon,label,value,change,tone,note}: {icon:typeof ClipboardList;label:string;value:string;change:string;tone:string;note:string}) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}><Icon size={18}/></div></div><div className="stat-value">{value}</div><div className="stat-bottom"><b className={tone}>{change}</b><span>{note}</span></div></div>;
+}
+
+function canAccessNav(label:string,user:AuthUser) {
+  const permission:Record<string,string>={"Overview":"dashboard:read","All Tenders":"tenders:read","My Tenders":"tenders:read","Applications":"applications:manage","Documents":"documents:manage","Deadline Calendar":"calendar:read","Team Members":"users:manage"};
+  const required=permission[label];
+  return required==="calendar:read" ? user.permissions.includes("calendar:read") || user.permissions.includes("calendar:manage") : !!required && user.permissions.includes(required);
 }
 
 function roleLabel(role:string) {
