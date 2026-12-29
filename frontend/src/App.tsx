@@ -136,4 +136,31 @@ export default function App() {
   const logout=async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}})}finally{setUser(null);setCsrf("")}};
   if(loading)return <div className="auth-loading"><div className="brand-mark"><ShieldCheck size={22}/></div><span>Securing your workspace…</span></div>;
   return user?<Dashboard user={user} csrf={csrf} onLogout={logout}/>:<AuthScreen onAuthenticated={authenticated}/>;
+}  useEffect(()=>{
+    let alive=true;
+    const readCookie=(name:string)=>document.cookie.split("; ").find(v=>v.startsWith(name+"="))?.split("=").slice(1).join("=")||"";
+    const restore=async()=>{
+      let response=await fetch("/api/auth/me",{credentials:"include"});
+      if(!response.ok){
+        const token=readCookie("st_csrf");
+        if(!token)throw new Error("No active session");
+        response=await fetch("/api/auth/refresh",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":decodeURIComponent(token)}});
+      }
+      if(!response.ok)throw new Error("Session expired");
+      const data=await response.json();
+      if(!alive)return;
+      setUser(data.user);
+      if(data.csrf_token){setCsrf(data.csrf_token);return}
+      const csrfResponse=await fetch("/api/auth/csrf",{credentials:"include"});
+      if(!csrfResponse.ok)throw new Error("Unable to restore session security token");
+      const csrfData=await csrfResponse.json();
+      if(alive)setCsrf(csrfData.csrf_token);
+    };
+    restore().catch(()=>{if(alive){setUser(null);setCsrf("")}}).finally(()=>{if(alive)setLoading(false)});
+    return()=>{alive=false};
+  },[]);
+  const authenticated=(nextUser:AuthUser,nextCsrf:string)=>{setUser(nextUser);setCsrf(nextCsrf)};
+  const logout=async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include",headers:{"X-CSRF-Token":csrf}})}finally{setUser(null);setCsrf("")}};
+  if(loading)return <div className="auth-loading"><div className="brand-mark"><ShieldCheck size={22}/></div><span>Securing your workspace…</span></div>;
+  return user?<Dashboard user={user} csrf={csrf} onLogout={logout}/>:<AuthScreen onAuthenticated={authenticated}/>;
 }
