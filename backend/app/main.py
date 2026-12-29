@@ -77,7 +77,7 @@ class RoleBody(BaseModel): role: str
 class ActiveBody(BaseModel): is_active: bool
 
 def digest(value: str) -> str: return hashlib.sha256(value.encode()).hexdigest()
-def email_ok(value: str) -> bool: return bool(re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", value))
+def email_ok(value: str) -> bool: return bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value))
 def payload(user: User) -> dict:
     return {"id":user.id,"name":user.name,"email":user.email,"role":user.role,"permissions":PERMISSIONS[user.role],"is_active":user.is_active}
 def set_cookies(response: Response, access: str, refresh: str, csrf: str):
