@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Download source snapshot
         run: |
-          curl --fail --location --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" --output /tmp/source.tar.gz
+          curl --fail --location --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" --output /tmp/source.tar.gz
           tar -xzf /tmp/source.tar.gz --strip-components=1 -C ..
       - uses: actions/setup-python@v5
         with:
@@ -38,7 +38,7 @@ jobs:
     steps:
       - name: Download source snapshot
         run: |
-          curl --fail --location --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" --output /tmp/source.tar.gz
+          curl --fail --location --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" --output /tmp/source.tar.gz
           tar -xzf /tmp/source.tar.gz --strip-components=1 -C ..
       - uses: actions/setup-node@v4
         with:
