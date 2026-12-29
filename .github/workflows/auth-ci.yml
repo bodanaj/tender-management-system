@@ -20,6 +20,8 @@ jobs:
       JWT_SECRET_KEY: test-only-secret-key-that-is-long-enough-123456
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
