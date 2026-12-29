@@ -3,7 +3,11 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test_auth.db")
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-that-is-long-enough-123456")
 os.environ.setdefault("APP_ENV", "test")
 
-import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n\nfrom fastapi.testclient import TestClient
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 from app.main import app, Base, engine, SessionLocal, User, AuthSession
 
